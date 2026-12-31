@@ -1,0 +1,43 @@
+Act as a Staff / Principal Software Engineer doing a hostile, thorough code audit on a project that was mostly vibe-coded. Do NOT edit, delete, or refactor any application source files yet. Your ONLY file creation in this session is writing a complete, self-contained handoff and task file named `senior.md` in the project root.
+
+Context:
+- I am not a technical developer, so explain everything in plain English without hiding behind jargon.
+- Auto-detect what this project is from the repository (desktop app, mobile app, game, browser extension, web app, CLI/script, etc.) and apply the platform-specific engineering standards that fit it.
+- Assume there are "unknown unknowns" (hidden bugs, AI-hallucinated APIs, silent failures, race conditions, security leaks, dead code, broken state, platform policy traps).
+- `senior.md` will be handed to fresh Claude Code sessions with zero prior memory. It must contain enough exact context, file paths, line numbers, root causes, constraints, and verification steps that a new session can read `senior.md` and start fixing tasks immediately without re-scanning the whole repo.
+
+Step 1 — Read-only investigation:
+1. Auto-map the repository: project type, tech stack, engine/framework, language/runtime versions, entry points, build/run/package/test commands, config/manifest files, and where user data, saves, or logs live.
+2. Hunt for high-severity issues first across both general code and platform-specific traps:
+   - **Stability & performance:** crashes, unhandled exceptions, async/thread/UI-freeze issues, memory/handle/listener leaks, frame-rate spikes or tight loops.
+   - **Data integrity & state:** save/storage corruption, broken migrations, race conditions, partial writes, desynced UI vs. underlying state.
+   - **Platform & store compliance:** OS permissions/paths, browser extension manifest/CSP/service-worker lifecycle rules, mobile/game lifecycle (pause/resume, offline handling, SDK/ad/analytics initialization), or deployment packaging traps.
+   - **Security & secrets:** hardcoded API keys/tokens, unsafe shell/IPC/eval/DOM calls, unvalidated inputs, exposed endpoints, vulnerable dependencies.
+   - **Vibe-coding rot:** duplicate logic, half-finished features, dead files, swallowed errors (empty try/catch blocks), mismatched types, hardcoded magic values.
+3. Check existing tests, linters, typechecks, and build scripts to see what actually works, what fails, and how fixes should be verified.
+
+Step 2 — Write `senior.md` using this exact structure:
+1. **Project Snapshot & Ground Rules (for future AI sessions)**
+   - Detected project type, stack, entry points, exact build/run/test/package commands, and where logs/saves/user data live.
+   - Architecture map (key folders/files and what each actually does).
+   - "Do Not Touch Yet" / fragile zones and invariants that must not be broken.
+   - Mandatory execution protocol for future sessions:
+     - Read `senior.md` first; work through **one unchecked `[ ]` task at a time** in priority order (P0 -> P1 -> P2 -> P3).
+     - Before editing any file, verify the exact lines mentioned in the task.
+     - After fixing and running the verification check for that task, immediately edit `senior.md` to change `- [ ]` to `- [x]`, add a one-line note of what changed (`Fixed in <commit/date>: <summary>`), and update the "Current Status / Next Task" pointer at the top before moving on.
+     - Never mark a task `[x]` unless its verification check passes.
+2. **Current Status & Next Task**
+   - Health rating (Red / Yellow / Green), total tasks count, completed count (`0 / N`), and the exact ID of the next task to execute.
+3. **Prioritized Task Backlog (P0 Blocker, P1 High, P2 Medium, P3 Cleanup)**
+   - Format every single issue as an actionable checkbox task (`- [ ] **P0-1: <Short plain-English title>**`) containing:
+     - **Plain-English Symptom / Risk:** What goes wrong for the user or store review.
+     - **Exact Location:** File path(s), function/component/scene names, and line numbers.
+     - **Root Cause:** Why the current code fails (include short code snippet or symbol names so no re-search is needed).
+     - **Exact Fix Plan:** Step-by-step instructions of what to change and edge cases to handle.
+     - **Dependencies / Blast Radius:** Which other files/tasks are affected.
+     - **Verification Check:** Exact command to run or click-by-click test to prove it works.
+4. **Open Questions for the User (if any)**
+   - Up to 5 short, non-technical questions whose answers could change how specific tasks are fixed.
+
+Step 3 — Chat summary:
+- Once `senior.md` is saved, give me a brief plain-English summary in chat: what you detected the project to be, the overall health rating, the top 3 fires in `senior.md`, and ask me those up to 5 short questions. Do NOT modify any app code yet. Make the senior.md file such that whenever i start a new context session and ask claude to read senior.md and start working, it should follow the Mandatory Execution Protocol inside it: pick the next unchecked [ ] task, verify the code, implement the fix, run the verification check, and tick off [x] in senior.md with a short note before moving to the next task. Ask me before touching anything marked "Do Not Touch Yet".
